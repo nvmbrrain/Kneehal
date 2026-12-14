@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nihal</title>
+<meta name="description" content="Nihal: me, and my closet. One app that works offline.">
+<meta name="theme-color" content="#2a0a12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nihal">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2a0a12;--line:#6b2535;--surface:#4a111c;--burgundy:#7a2234;--green:#1f6a4c;--cream:#efe6d6;--gold:#d9a441;--silver:#b9bec4;--font:"Bricolage Grotesque","Segoe UI",system-ui,-apple-system,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--cream);line-height:1.55;font-size:1.05rem;-webkit-font-smoothing:antialiased;min-height:100dvh}
+main{max-width:640px;margin:0 auto;padding:calc(2.2rem + env(safe-area-inset-top)) 1.4rem calc(2rem + env(safe-area-inset-bottom))}
+.hero{position:relative;padding:.6rem 0 1.6rem}
+.badge{position:absolute;right:0;top:0;width:3.4rem;height:3.4rem;border-radius:50%;background:var(--green);display:grid;place-items:center;font-weight:800;font-size:1.25rem;letter-spacing:-.02em;border:2px solid var(--silver);transform:rotate(8deg)}
+h1{font-size:clamp(3.4rem,18vw,5.5rem);font-weight:800;line-height:.9;letter-spacing:-.045em;margin-top:1.8rem}
+.tag{margin-top:1rem;max-width:24rem;color:var(--cream)}
+.tag span{color:var(--silver)}
+.cards{display:grid;gap:.9rem;margin-top:1.8rem}
+.card{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.1rem 1.2rem;transition:border-color .15s,background .15s}
+.card:active{background:var(--burgundy)}
+.card b{display:block;font-size:1.35rem;font-weight:800;letter-spacing:-.02em}
+.card span{display:block;margin-top:.25rem;color:var(--silver);font-size:.95rem}
+.card em{display:block;margin-top:.6rem;font-style:normal;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.row{margin-top:1.6rem;display:flex;gap:.6rem;flex-wrap:wrap}
+button{font:inherit;font-weight:600;padding:.7rem 1.1rem;border-radius:999px;border:1px solid var(--gold);background:var(--gold);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--gold)}
+.hint{margin-top:.9rem;font-size:.9rem;color:var(--silver)}
+.hint[hidden]{display:none}
+footer{margin-top:2.4rem;padding-top:1rem;border-top:1px solid var(--line);font-size:.85rem;color:var(--silver)}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="badge" aria-label="Favorite number 07">07</div>
+    <h1>Nihal</h1>
+    <p class="tag">Me, and my closet. <span>One app, works offline.</span></p>
+  </header>
+
+  <nav class="cards" aria-label="Parts of the app">
+    <a class="card" href="about.html">
+      <b>Me</b>
+      <span>Who I am, my art, my style, music, films and links.</span>
+      <em>Open</em>
+    </a>
+    <a class="card" href="closet.html">
+      <b>Closet</b>
+      <span>My wardrobe, outfit picks, the stylist chat and wear history.</span>
+      <em>Open</em>
+    </a>
+  </nav>
+
+  <div class="row">
+    <button id="install" hidden>Install on this device</button>
+    <button class="ghost" id="howto">How to install</button>
+  </div>
+  <p class="hint" id="hint" hidden></p>
+
+  <footer>Your wardrobe and wear history stay in this browser on this device. Use the backup button in Closet to save a copy.</footer>
+</main>
+<script>
+const hint=document.getElementById('hint');
+const installBtn=document.getElementById('install');
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;installBtn.hidden=false});
+installBtn.onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;installBtn.hidden=true};
+document.getElementById('howto').onclick=()=>{
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  hint.textContent=ios?'On iPhone or iPad: tap the Share button in Safari, then "Add to Home Screen".':'In Chrome or Edge: open the menu (three dots), then "Install app" or "Add to Home screen".';
+  hint.hidden=false;
+};
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
