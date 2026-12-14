@@ -49,9 +49,9 @@ footer{margin-top:2.4rem;padding-top:1rem;border-top:1px solid var(--line);font-
   </header>
 
   <nav class="cards" aria-label="Parts of the app">
-    <a class="card" href="about.html">
+    <a class="card" href="me.html">
       <b>Me</b>
-      <span>Who I am, my art, my style, music, films and links.</span>
+      <span>My photo, what I have done, what I like, my skills and my daily journal.</span>
       <em>Open</em>
     </a>
     <a class="card" href="closet.html">
@@ -59,7 +59,18 @@ footer{margin-top:2.4rem;padding-top:1rem;border-top:1px solid var(--line);font-
       <span>My wardrobe, outfit picks, the stylist chat and wear history.</span>
       <em>Open</em>
     </a>
+    <a class="card" href="goals.html">
+      <b>Goals</b>
+      <span>My exercise plan: sets, reps and the days I train. Tick each session.</span>
+      <em>Open</em>
+    </a>
   </nav>
+
+  <a class="card" href="closet.html" id="todaycard">
+    <b>What I wore today</b>
+    <span id="todaytext">Open the closet to pick an outfit.</span>
+    <em>Closet</em>
+  </a>
 
   <div class="row">
     <button id="install" hidden>Install on this device</button>
@@ -67,9 +78,17 @@ footer{margin-top:2.4rem;padding-top:1rem;border-top:1px solid var(--line);font-
   </div>
   <p class="hint" id="hint" hidden></p>
 
-  <footer>Your wardrobe and wear history stay in this browser on this device. Use the backup button in Closet to save a copy.</footer>
+  <footer>Your closet, journal and goals stay in this browser on this device. Use the backup button in Closet to save a copy of your history.</footer>
 </main>
 <script>
+try{
+  const h=JSON.parse(localStorage.getItem('hist'))||[];
+  const t=new Date().toLocaleDateString();
+  const rec=[...h].reverse().find(x=>x.d==t);
+  document.getElementById('todaytext').textContent=rec
+    ?`Logged: ${rec.occ}${rec.w?' · '+rec.w:''}, ${rec.ids.length} items. Tap to see it.`
+    :'No outfit logged yet today. Tap to pick one.';
+}catch(e){}
 const hint=document.getElementById('hint');
 const installBtn=document.getElementById('install');
 let deferred=null;

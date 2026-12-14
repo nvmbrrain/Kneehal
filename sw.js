@@ -1,10 +1,12 @@
 /* Nihal app service worker: keeps the two pages and icons on the device. */
-const VERSION = 'nihal-v4';
+const VERSION = 'nihal-v5';
 const SHELL = [
   './',
   './index.html',
   './about.html',
   './closet.html',
+  './me.html',
+  './goals.html',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

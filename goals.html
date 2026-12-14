@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nihal’s goals</title>
+<meta name="theme-color" content="#2a0a12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nihal">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2a0a12;--card:#4a111c;--ink:#efe6d6;--acc:#d9a441;--line:#6b2535;--wine:#7a2234;--f:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:700px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(80px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font:16px/1.45 var(--f)}
+h1{font:800 2.5rem/1 var(--f);letter-spacing:-.04em;margin:.3em 0}
+.bdg{font-size:.9rem;vertical-align:top;display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:#1f6a4c;border:1px solid #b9bec4;transform:rotate(8deg);letter-spacing:0}
+.sub{color:#b9bec4;margin:0 0 6px}
+button,input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.go{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+.look{border-top:3px solid var(--acc);padding:10px 0 18px}
+.card{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;margin:8px 0}
+.day{display:flex;align-items:center;gap:8px}
+.chip{border-radius:999px;border-color:var(--acc);color:var(--acc);background:transparent;font-size:.9rem;padding:7px 12px}
+.chip.on{background:var(--acc);color:var(--bg)}
+.chk{width:auto;padding:0;accent-color:var(--acc)}
+.wk{display:grid;grid-template-columns:2.8rem 1fr auto;gap:8px;align-items:center;font-size:.95rem;padding:5px 0;border-bottom:1px solid #3a1420}
+small{color:#b9bec4}
+#homepill{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;opacity:.94;backdrop-filter:blur(6px);background:#4a111c;color:#efe6d6;border:1px solid #6b2535;font:600 .8rem/1 "Bricolage Grotesque","Segoe UI",system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+</style>
+</head>
+<body>
+<h1>Goals <span class="bdg">07</span></h1>
+<p class="sub">My exercise plan. Tick a session when you finish it.</p>
+<main id="m"></main>
+<a id="homepill" href="index.html" aria-label="Back to home">&#8962; Home</a>
+<script>
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('Could not save on this browser.')}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DAYS=[['Mon',1],['Tue',2],['Wed',3],['Thu',4],['Fri',5],['Sat',6],['Sun',0]];
+const m=document.getElementById('m');
+let plan=load('gplan',[]),done=load('gdone',{}),pick=[];
+const ymd=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dn=d=>DAYS.find(x=>x[1]==d)[0];
+const setsTxt=e=>(e.sets||0)+' '+(e.sets==1?'set':'sets')+(e.reps?' · '+esc(e.reps):'');
+function togDay(el,d){el.classList.toggle('on');pick=pick.includes(d)?pick.filter(x=>x!=d):pick.concat(d)}
+function addEx(){
+ const n=document.getElementById('gn').value.trim();
+ const sets=Math.max(1,Math.min(50,Math.round(+document.getElementById('gs').value)||3));
+ const reps=document.getElementById('gr').value.trim();
+ if(!n)return alert('Give the exercise a name.');
+ if(!pick.length)return alert('Choose at least one day.');
+ plan.push({id:Date.now(),n,sets,reps,days:pick.slice().sort()});
+ save('gplan',plan);pick=[];draw();
+}
+function delEx(id){if(confirm('Remove this exercise from your plan?')){plan=plan.filter(e=>e.id!=id);save('gplan',plan);draw()}}
+function tick(id){const k=ymd(),a=done[k]||[];done[k]=a.includes(id)?a.filter(x=>x!=id):a.concat(id);save('gdone',done);draw()}
+const exRow=(e,on)=>`<label class="card day" style="cursor:pointer"><input class="chk" type="checkbox" ${on?'checked':''} onchange="tick(${e.id})"><span style="flex:1;${on?'opacity:.6;text-decoration:line-through':''}"><b>${esc(e.n)}</b><br><small>${setsTxt(e)}</small></span></label>`;
+function draw(){
+ const now=new Date(),key=ymd(now),t=now.getDay(),isDone=id=>(done[key]||[]).includes(id);
+ const todayList=plan.filter(e=>e.days.includes(t)),got=todayList.filter(e=>isDone(e.id)).length;
+ const start=new Date(now);start.setDate(now.getDate()-((t+6)%7));
+ const week=DAYS.map(([name,d])=>{const dt=new Date(start);dt.setDate(start.getDate()+((d+6)%7));const k=ymd(dt),list=plan.filter(e=>e.days.includes(d));
+  return{name,list,got:list.filter(e=>(done[k]||[]).includes(e.id)).length,isToday:k==key}});
+ m.innerHTML=`<section class="look"><p><b>Today</b> — ${dn(t)}, ${now.toLocaleDateString()}${plan.length?'':''}</p>
+${todayList.length?todayList.map(e=>exRow(e,isDone(e.id))).join('')+'<p>'+got+' of '+todayList.length+' done.</p>':'<p>No exercise planned for today. Add one below, or take a rest.</p>'}
+</section>
+<section class="look"><p><b>This week</b></p>
+${week.map(w=>`<div class="wk"><b>${w.name}</b><span style="${w.isToday?'color:var(--acc)':''}">${w.list.length?w.list.length+' planned':'rest day'}</span><span>${w.list.length?w.got+' of '+w.list.length:'—'}</span></div>`).join('')}
+</section>
+<section class="look"><p><b>Add to my plan</b></p>
+<div class="row"><input id="gn" placeholder="Exercise, e.g. Push-ups" style="flex:1"></div>
+<div class="row"><label>Sets <input id="gs" type="number" min="1" max="50" value="3" style="width:5rem"></label><label>Reps <input id="gr" placeholder="e.g. 12, or 30 sec" style="width:9rem"></label></div>
+<p>Days:</p><div class="row">${DAYS.map(([name,d])=>`<button class="chip" onclick="togDay(this,${d})">${name}</button>`).join('')}</div>
+<div class="row"><button class="go" onclick="addEx()">Add exercise</button></div>
+</section>
+<section class="look"><p><b>My plan</b>${plan.length?' ('+plan.length+')':''}</p>
+${plan.length?plan.map(e=>`<div class="card"><div class="day"><b style="flex:1">${esc(e.n)}</b><button onclick="delEx(${e.id})">Delete</button></div><p><small>${setsTxt(e)} · ${e.days.map(dn).join(', ')}</small></p></div>`).join(''):'<p>No exercise yet. Add your first one above.</p>'}
+</section>`;
+}
+draw();
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>

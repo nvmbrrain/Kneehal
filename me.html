@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nihal’s page</title>
+<meta name="theme-color" content="#2a0a12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nihal">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2a0a12;--card:#4a111c;--ink:#efe6d6;--acc:#d9a441;--line:#6b2535;--wine:#7a2234;--f:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:700px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(80px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font:16px/1.45 var(--f)}
+h1{font:800 2.5rem/1 var(--f);letter-spacing:-.04em;margin:.3em 0}
+.bdg{font-size:.9rem;vertical-align:top;display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:#1f6a4c;border:1px solid #b9bec4;transform:rotate(8deg);letter-spacing:0}
+.sub{color:#b9bec4;margin:0 0 6px}
+.sub a{color:var(--acc)}
+button,input,textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+button{cursor:pointer}
+.go{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+.look{border-top:3px solid var(--acc);padding:10px 0 18px}
+textarea{width:100%;min-height:5.5rem;resize:vertical;line-height:1.5}
+label.file{position:relative;overflow:hidden;display:inline-block}
+label.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.prof{display:flex;gap:14px;align-items:center}
+.av{width:5.5rem;height:5.5rem;border-radius:50%;object-fit:cover;background:var(--card);border:2px solid var(--acc);flex:none;display:grid;place-items:center;font-size:2rem}
+.note{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;margin:8px 0}
+.note img{width:100%;max-height:20rem;object-fit:cover;border-radius:8px;margin-top:8px;display:block}
+.note .d{font-size:.85rem;color:var(--acc);letter-spacing:.04em;text-transform:uppercase}
+.note p{margin:.35rem 0 0;white-space:pre-wrap}
+small{color:#b9bec4}
+#homepill{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;opacity:.94;backdrop-filter:blur(6px);background:#4a111c;color:#efe6d6;border:1px solid #6b2535;font:600 .8rem/1 "Bricolage Grotesque","Segoe UI",system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+</style>
+</head>
+<body>
+<h1>Me <span class="bdg">07</span></h1>
+<p class="sub">My words, my photo, one note a day. My longer <a href="about.html">about page</a>.</p>
+<main>
+  <section class="look">
+    <div class="prof">
+      <div id="avwrap"><img id="av" class="av" alt="My photo" hidden><div id="avph" class="av">07</div></div>
+      <div style="flex:1">
+        <input id="nm" aria-label="My name" placeholder="My name" style="width:100%">
+        <div class="row"><label class="file"><button>Change photo</button><input type="file" accept="image/*" onchange="pickPhoto(this)"></label></div>
+        <small>Your photo stays on this phone only.</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="look">
+    <p><b>What I have done</b></p>
+    <textarea id="mdone" placeholder="Things I did, made, finished, won."></textarea>
+    <p><b>What I like</b></p>
+    <textarea id="mlike" placeholder="Colors, music, films, food, small joys."></textarea>
+    <p><b>My skills</b></p>
+    <textarea id="mskills" placeholder="What I am good at."></textarea>
+    <div class="row"><button class="go" onclick="saveAbout()">Save</button><small id="saved"></small></div>
+  </section>
+
+  <section class="look">
+    <p><b>Journal</b> <small id="jdate"></small></p>
+    <p><small>One short note a day. You can add a photo.</small></p>
+    <textarea id="jt" maxlength="500" placeholder="One short note about today."></textarea>
+    <div class="row">
+      <label class="file"><button>Add photo</button><input type="file" accept="image/*" onchange="pickNote(this)"></label>
+      <small id="jpicname"></small>
+    </div>
+    <div id="jpreview"></div>
+    <div class="row"><button class="go" onclick="saveNote()">Save today’s note</button><button onclick="clearNote()">Clear today</button></div>
+  </section>
+
+  <section class="look">
+    <p><b>Past notes</b> <small id="jcount"></small></p>
+    <div id="notes"></div>
+  </section>
+</main>
+<a id="homepill" href="index.html" aria-label="Back to home">&#8962; Home</a>
+<script>
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){alert('Could not save. The photo may be too big.');return false}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+const ymd=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const showDate=s=>{const p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString()};
+let me=load('me',{name:'Nihal',done:'',like:'',skills:'',pic:''});
+let jn=load('journal',[]),jpic='';
+
+/* small photo: fit inside 600px, JPEG */
+function shrink(f,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7))};im.onerror=()=>alert('I could not read that photo.');im.src=r.result};r.readAsDataURL(f)}
+
+function paint(){
+ $('nm').value=me.name||'';
+ $('mdone').value=me.done||'';
+ $('mlike').value=me.like||'';
+ $('mskills').value=me.skills||'';
+ if(me.pic){$('av').src=me.pic;$('av').hidden=false;$('avph').hidden=true}
+ paintJournal();
+}
+function saveAbout(){me.name=$('nm').value.trim();me.done=$('mdone').value;me.like=$('mlike').value;me.skills=$('mskills').value;
+ if(save('me',me)){$('saved').textContent='Saved on this phone.';setTimeout(()=>$('saved').textContent='',2500)}}
+function pickPhoto(inp){if(!inp.files||!inp.files[0])return;shrink(inp.files[0],u=>{me.pic=u;if(save('me',me))paint()})}
+function todayEntry(){return jn.find(e=>e.d==ymd())}
+function paintJournal(){
+ const t=todayEntry();
+ $('jdate').textContent=new Date().toLocaleDateString();
+ $('jt').value=t?t.t:'';
+ $('jpreview').innerHTML=(jpic||(t&&t.pic))?`<img class="av" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--line);object-fit:contain" src="${jpic||t.pic}" alt="Photo for today">`:'';
+ $('jpicname').textContent=jpic?'Photo ready. Save the note.':'';
+ const list=[...jn].filter(e=>e.d!=ymd()).sort((a,b)=>a.d<b.d?1:-1);
+ $('jcount').textContent=jn.length?'('+jn.length+')':'';
+ $('notes').innerHTML=list.length?list.map(e=>`<article class="note"><div class="d">${esc(showDate(e.d))}</div>${e.t?`<p>${esc(e.t)}</p>`:''}${e.pic?`<img src="${e.pic}" alt="">`:''}<div class="row"><button onclick="delNote('${e.d}')">Delete</button></div></article>`).join(''):'<p>No past notes yet.</p>';
+}
+function pickNote(inp){if(!inp.files||!inp.files[0])return;shrink(inp.files[0],u=>{jpic=u;paintJournal()})}
+function saveNote(){
+ const t=$('jt').value.trim(),k=ymd(),i=jn.findIndex(e=>e.d==k),old=i>=0?jn[i]:null;
+ if(!t&&!jpic&&!old)return alert('Write a note or add a photo first.');
+ const e={d:k,t,pic:jpic||(old?old.pic:'')};
+ if(i>=0)jn[i]=e;else jn.push(e);
+ if(save('journal',jn)){jpic='';paintJournal()}
+}
+function clearNote(){const k=ymd();jn=jn.filter(e=>e.d!=k);save('journal',jn);jpic='';$('jt').value='';paintJournal()}
+function delNote(d){if(confirm('Delete this note?')){jn=jn.filter(e=>e.d!=d);save('journal',jn);paintJournal()}}
+
+paint();
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
