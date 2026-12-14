@@ -1,5 +1,5 @@
 /* Nihal app service worker: keeps the two pages and icons on the device. */
-const VERSION = 'nihal-v6';
+const VERSION = 'nihal-v7';
 const SHELL = [
   './',
   './index.html',
